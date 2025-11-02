@@ -1,0 +1,26 @@
+﻿@model IEnumerable<BikeStore.Models.product>
+
+<table class="table table-sm table-bordered">
+    <thead class="table-light">
+        <tr>
+            <th>Product</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Year</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.product_name</td>
+                <td>@p.brand.brand_name</td>
+                <td>@p.category.category_name</td>
+                <td>@p.model_year</td>
+                <td>@String.Format("R{0:N2}", p.list_price)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+

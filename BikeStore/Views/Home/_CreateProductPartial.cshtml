@@ -1,0 +1,29 @@
+﻿@model BikeStore.Models.product
+
+@using (Html.BeginForm("CreateProduct", "Home", FormMethod.Post, new { id = "createForm" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group mb-2">
+        @Html.LabelFor(m => m.product_name)
+        @Html.TextBoxFor(m => m.product_name, new { @class = "form-control" })
+    </div>
+    <div class="form-group mb-2">
+        @Html.LabelFor(m => m.list_price)
+        @Html.TextBoxFor(m => m.list_price, new { @class = "form-control" })
+    </div>
+    <div class="form-group mb-2">
+        @Html.LabelFor(m => m.model_year)
+        @Html.TextBoxFor(m => m.model_year, new { @class = "form-control" })
+    </div>
+    <div class="form-group mb-2">
+        @Html.Label("Brand")
+        @Html.DropDownList("brand_id", null, "-- Select Brand --", new { @class = "form-select" })
+    </div>
+    <div class="form-group mb-2">
+        @Html.Label("Category")
+        @Html.DropDownList("category_id", null, "-- Select Category --", new { @class = "form-select" })
+    </div>
+    <div class="text-end">
+        <button type="submit" class="btn btn-success">Save</button>
+    </div>
+}

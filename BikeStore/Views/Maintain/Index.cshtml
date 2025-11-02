@@ -1,0 +1,205 @@
+﻿@model BikeStore.Controllers.MaintainVM
+@{
+    ViewBag.Title = "Maintain Data";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-center fw-bold mb-4">🚴‍♂️ Maintain Data</h2>
+
+    <div class="maintain-row">
+
+        <!-- ================= STAFF PANEL ================= -->
+        <div class="maintain-col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white fw-bold">
+                    STAFF
+                </div>
+                <div class="card-body scroll-area">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th style="width:100px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.StaffList)
+                            {
+                                <tr>
+                                    <td>@($"{s.first_name} {s.last_name}")</td>
+                                    <td>@s.email</td>
+                                    <td>
+                                        <button class="btn btn-warning btn-sm" onclick="openEdit('Staff', @s.staff_id)">Edit</button>
+                                        <button class="btn btn-danger btn-sm" onclick="openDelete('Staff', @s.staff_id)">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CUSTOMERS PANEL ================= -->
+        <div class="maintain-col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white fw-bold">
+                    CUSTOMERS
+                </div>
+                <div class="card-body scroll-area">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th style="width:100px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.CustomerList)
+                            {
+                                <tr>
+                                    <td>@($"{c.first_name} {c.last_name}")</td>
+                                    <td>@c.email</td>
+                                    <td>
+                                        <button class="btn btn-warning btn-sm" onclick="openEdit('Customer', @c.customer_id)">Edit</button>
+                                        <button class="btn btn-danger btn-sm" onclick="openDelete('Customer', @c.customer_id)">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PRODUCTS PANEL ================= -->
+        <div class="maintain-col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning fw-bold">
+                    PRODUCTS
+                </div>
+                <div class="card-body scroll-area">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Brand</th>
+                                <th style="width:100px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.ProductList)
+                            {
+                                <tr>
+                                    <td>@p.product_name</td>
+                                    <td>@p.brand.brand_name</td>
+                                    <td>
+                                        <button class="btn btn-warning btn-sm" onclick="openEdit('Product', @p.product_id)">Edit</button>
+                                        <button class="btn btn-danger btn-sm" onclick="openDelete('Product', @p.product_id)">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal Area -->
+<div id="modalArea" class="modal fade" tabindex="-1" role="dialog"></div>
+
+@section scripts {
+    <script>
+        // --------------------- EDIT MODAL ---------------------
+        function openEdit(type, id) {
+            $.get(`/Maintain/Edit${type}/${id}`, function (data) {
+                $("#modalArea").html(data);
+                $("#modalArea").modal("show");
+            }).fail(function (xhr) {
+                console.error("Edit failed:", xhr.responseText);
+            });
+        }
+
+        // --------------------- DELETE MODAL ---------------------
+        function openDelete(type, id) {
+            $.get(`/Maintain/Delete${type}/${id}`, function (data) {
+                $("#modalArea").html(data);
+                $("#modalArea").modal("show");
+            }).fail(function (xhr) {
+                console.error("Delete failed:", xhr.responseText);
+            });
+        }
+
+        // --------------------- REFRESH AFTER MODAL CLOSE ---------------------
+        $(document).on("hidden.bs.modal", "#modalArea", function () {
+            location.reload();
+        });
+    </script>
+}
+
+<!-- ===== POLISH STYLE ===== -->
+<style>
+    body {
+        background-color: #f8fafc;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .maintain-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    .maintain-col {
+        flex: 1 1 30%;
+        min-width: 320px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        font-size: 1rem;
+        padding: 10px 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .scroll-area {
+        max-height: 350px;
+        overflow-y: auto;
+    }
+
+    .table th, .table td {
+        vertical-align: middle !important;
+        font-size: 0.9rem;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f9fafb;
+        transition: 0.2s;
+    }
+
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 3px 6px;
+    }
+
+    .modal-content {
+        border-radius: 10px;
+    }
+
+    h2 {
+        color: #1f2937;
+    }
+</style>

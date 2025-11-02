@@ -1,0 +1,39 @@
+﻿@model BikeStore.Models.customer
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Delete Customer</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <form id="ajaxDeleteForm" action="@Url.Action("DeleteCustomerConfirmed","Maintain")" method="post">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.customer_id)
+
+            <div class="modal-body">
+                <p>Delete <strong>@Model.first_name @Model.last_name</strong>?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $("#ajaxDeleteForm").off("submit").on("submit", function (e) {
+        e.preventDefault();
+        var f = $(this);
+        $.post(f.attr("action"), f.serialize())
+            .done(function (res) {
+                if (res && res.success) {
+                    $("#modalArea").modal("hide");
+                } else {
+                    $("#modalArea").html(res);
+                }
+            })
+            .fail(function (xhr) { console.error(xhr.responseText); });
+    });
+</script>

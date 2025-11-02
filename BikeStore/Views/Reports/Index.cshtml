@@ -1,0 +1,162 @@
+﻿@{
+    ViewBag.Title = "Reports Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 fw-bold">📊 BikeStore Reports Dashboard</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success text-center">@TempData["Message"]</div>
+    }
+
+    <!-- SUMMARY CARDS -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-primary text-white">
+                <div class="card-body">
+                    <h4>@ViewBag.TotalStaff</h4>
+                    <p>Staff Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <h4>@ViewBag.TotalCustomers</h4>
+                    <p>Customers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-warning text-dark">
+                <div class="card-body">
+                    <h4>@ViewBag.TotalProducts</h4>
+                    <p>Products</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="text-center fw-bold">Products by Brand</h5>
+                <canvas id="brandChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="text-center fw-bold">Customers by City</h5>
+                <canvas id="cityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5" />
+
+    <!-- SAVE REPORT SECTION -->
+    <h4><i class="bi bi-save"></i> Save Report</h4>
+    <form method="post" action="@Url.Action("SaveReport", "Reports")" class="mb-5">
+        <div class="row">
+            <div class="col-md-4">
+                <label>Filename</label>
+                <input type="text" name="filename" class="form-control" placeholder="e.g. MonthlyReport_Oct2025" required />
+            </div>
+            <div class="col-md-4">
+                <label>File Type</label>
+                <select name="fileType" class="form-select" required>
+                    <option value="txt">Text File</option>
+                    <option value="pdf">PDF</option>
+                    <option value="xlsx">Excel</option>
+                </select>
+            </div>
+            <div class="col-md-4 align-self-end">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-download"></i> Save
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- ARCHIVE SECTION -->
+    <h4><i class="bi bi-archive"></i> Saved Reports Archive</h4>
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Filename</th>
+                <th>Type</th>
+                <th>Date Saved</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ViewBag.ReportFiles != null)
+            {
+                foreach (var file in (List<System.IO.FileInfo>)ViewBag.ReportFiles)
+                {
+                    <tr>
+                        <td>@file.Name</td>
+                        <td>@file.Extension.ToUpper()</td>
+                        <td>@file.CreationTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a href="@Url.Action("DownloadReport", "Reports", new { name = file.Name })"
+                               class="btn btn-sm btn-primary">Download</a>
+                            <a href="@Url.Action("DeleteReport", "Reports", new { name = file.Name })"
+                               class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="4" class="text-center text-muted">No saved reports found.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // --- Chart 1: Products by Brand ---
+        const brandCtx = document.getElementById('brandChart').getContext('2d');
+        new Chart(brandCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.BrandLabels)),
+                datasets: [{
+                    label: 'Number of Products',
+                    data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.BrandCounts)),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // --- Chart 2: Customers by City ---
+        const cityCtx = document.getElementById('cityChart').getContext('2d');
+        new Chart(cityCtx, {
+            type: 'pie',
+            data: {
+                labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.CityLabels)),
+                datasets: [{
+                    data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.CityCounts)),
+                    backgroundColor: [
+                        '#f87171', '#60a5fa', '#facc15', '#34d399',
+                        '#c084fc', '#fbbf24', '#f472b6', '#38bdf8'
+                    ]
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

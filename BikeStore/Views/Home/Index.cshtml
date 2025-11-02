@@ -1,0 +1,73 @@
+﻿@model BikeStore.Models.HomeVM
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-center fw-bold mb-4">Welcome to BikeStore 🚴‍♂️</h2>
+
+    <div class="alert alert-info text-center shadow-sm">
+        <p>Explore your store data below — manage Staff, Customers, and Products quickly from one place.</p>
+    </div>
+
+    <div class="row">
+        <!-- Staff Panel -->
+        <div class="col-md-4">
+            @Html.Partial("_StaffListPartial", Model.StaffList)
+        </div>
+
+        <!-- Customers Panel -->
+        <div class="col-md-4">
+            @Html.Partial("_CustomerListPartial", Model.CustomerList)
+        </div>
+
+        <!-- Products Panel -->
+        <div class="col-md-4">
+            @Html.Partial("_ProductListPartial", Model.ProductList)
+        </div>
+    </div>
+</div>
+
+<!-- Modal placeholder -->
+<div id="modal-placeholder"></div>
+
+@section scripts {
+    <script>
+        // ---------------------------------------------------------
+        // 🧩 Universal Modal Loader for Create/Edit AJAX partials
+        // ---------------------------------------------------------
+        $(document).on('click', '[data-bs-toggle="ajax-modal"]', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('href');
+
+            $.get(url).done(function (data) {
+                $("#modal-placeholder").html(data);
+                var modal = new bootstrap.Modal(document.querySelector("#modal-placeholder .modal"));
+                modal.show();
+            }).fail(function (xhr) {
+                console.error("Failed to load modal:", xhr.responseText);
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 🧩 Product Filtering (Brand & Category dropdowns)
+        // ---------------------------------------------------------
+        $(document).on('change', '#brandFilter, #categoryFilter', function () {
+            var brandId = $("#brandFilter").val();
+            var categoryId = $("#categoryFilter").val();
+
+            $.ajax({
+                url: '@Url.Action("FilterProducts", "Home")',
+                type: 'GET',
+                data: { brandId: brandId, categoryId: categoryId },
+                success: function (result) {
+                    $("#product-table-container").html(result);
+                },
+                error: function (xhr) {
+                    console.error("Filter failed:", xhr.responseText);
+                }
+            });
+        });
+    </script>
+}

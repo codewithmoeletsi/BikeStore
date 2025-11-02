@@ -1,0 +1,26 @@
+﻿@model IEnumerable<BikeStore.Models.staff>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white fw-bold">
+        Staff
+        <a href="@Url.Action("CreateStaff", "Home")"
+           class="btn btn-light btn-sm float-end"
+           data-bs-toggle="ajax-modal">Create</a>
+    </div>
+
+    <div class="card-body" style="max-height:300px; overflow-y:auto;">
+        <table class="table table-sm table-bordered">
+            <tr class="table-light">
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@($"{s.first_name} {s.last_name}")</td>
+                    <td>@s.email</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>

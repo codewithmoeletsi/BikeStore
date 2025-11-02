@@ -1,0 +1,63 @@
+﻿@model BikeStore.Models.staff
+
+<div class="modal fade" id="createStaffModal" tabindex="-1" aria-labelledby="createStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="createStaffModalLabel">Create Staff</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post, new { id = "form-create-staff", autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.first_name)
+                        @Html.TextBoxFor(m => m.first_name, new { @class = "form-control", placeholder = "Enter first name" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.last_name)
+                        @Html.TextBoxFor(m => m.last_name, new { @class = "form-control", placeholder = "Enter last name" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.email)
+                        @Html.TextBoxFor(m => m.email, new { @class = "form-control", placeholder = "Enter email" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.phone)
+                        @Html.TextBoxFor(m => m.phone, new { @class = "form-control", placeholder = "Enter phone" })
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Staff</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).off('submit', '#form-create-staff').on('submit', '#form-create-staff', function (e) {
+        e.preventDefault();
+        var form = $(this);
+
+        $.ajax({
+            type: 'POST',
+            url: form.attr('action'),
+            data: form.serialize(),
+            success: function (res) {
+                if (res.success) {
+                    var modal = bootstrap.Modal.getInstance($('#createStaffModal'));
+                    modal.hide();
+                    location.reload(); // refresh page to show new staff
+                } else {
+                    $('#modal-placeholder').html(res);
+                }
+            },
+            error: function (xhr) {
+                console.error('Error saving staff:', xhr.responseText);
+            }
+        });
+    });
+</script>

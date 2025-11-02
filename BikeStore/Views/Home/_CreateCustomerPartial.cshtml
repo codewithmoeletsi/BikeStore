@@ -1,0 +1,60 @@
+﻿@model BikeStore.Models.customer
+
+<div class="modal fade" id="createCustomerModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Create Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post, new { id = "form-create-customer" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group mb-3">
+                        @Html.LabelFor(m => m.first_name)
+                        @Html.TextBoxFor(m => m.first_name, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group mb-3">
+                        @Html.LabelFor(m => m.last_name)
+                        @Html.TextBoxFor(m => m.last_name, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group mb-3">
+                        @Html.LabelFor(m => m.email)
+                        @Html.TextBoxFor(m => m.email, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group mb-3">
+                        @Html.LabelFor(m => m.phone)
+                        @Html.TextBoxFor(m => m.phone, new { @class = "form-control" })
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Save</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $("#form-create-customer").submit(function (e) {
+        e.preventDefault();
+        var form = $(this);
+        $.ajax({
+            type: "POST",
+            url: form.attr("action"),
+            data: form.serialize(),
+            success: function (res) {
+                if (res.success) {
+                    location.reload();
+                } else {
+                    $("#modal-placeholder").html(res);
+                }
+            },
+            error: function (xhr) {
+                console.error("CreateCustomer failed:", xhr.responseText);
+            }
+        });
+    });
+</script>

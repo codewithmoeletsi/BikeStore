@@ -1,0 +1,57 @@
+﻿@model BikeStore.Models.product
+
+@{
+    ViewBag.Title = "Add New Bike";
+}
+
+<h2 class="fw-bold mb-3">🚲 Add New Bike</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.product_name)
+        @Html.TextBoxFor(m => m.product_name, new { @class = "form-control", placeholder = "Enter product name" })
+        @Html.ValidationMessageFor(m => m.product_name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.Label("Brand")
+        @Html.DropDownList("brand_id", null, "-- Select Brand --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.brand_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.Label("Category")
+        @Html.DropDownList("category_id", null, "-- Select Category --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.category_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.model_year)
+        @Html.TextBoxFor(m => m.model_year, new { @class = "form-control", placeholder = "e.g. 2024" })
+        @Html.ValidationMessageFor(m => m.model_year, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.list_price)
+        @Html.TextBoxFor(m => m.list_price, new { @class = "form-control", placeholder = "e.g. 999.99" })
+        @Html.ValidationMessageFor(m => m.list_price, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.image_path)
+        @Html.TextBoxFor(m => m.image_path, new { @class = "form-control", placeholder = "~/Images/trek_bike.jpg" })
+        <small class="text-muted">Leave blank to use the placeholder image.</small>
+        @Html.ValidationMessageFor(m => m.image_path, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-success">💾 Save</button>
+    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary ms-2" })
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,32 @@
+﻿@model IEnumerable<BikeStore.Models.product>
+
+@{
+    var brandList = new SelectList(ViewBag.BrandList ?? new List<SelectListItem>(), "Value", "Text");
+    var categoryList = new SelectList(ViewBag.CategoryList ?? new List<SelectListItem>(), "Value", "Text");
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-warning fw-bold">
+        Products
+        <div class="float-end">
+            <select id="brandFilter" class="form-select form-select-sm d-inline-block" style="width: 120px;">
+                <option value="">All Brands</option>
+                @foreach (var brand in ViewBag.BrandList as IEnumerable<SelectListItem>)
+                {
+                    <option value="@brand.Value">@brand.Text</option>
+                }
+            </select>
+            <select id="categoryFilter" class="form-select form-select-sm d-inline-block" style="width: 120px;">
+                <option value="">All Categories</option>
+                @foreach (var cat in ViewBag.CategoryList as IEnumerable<SelectListItem>)
+                {
+                    <option value="@cat.Value">@cat.Text</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div id="product-table-container">
+        @Html.Partial("_ProductTablePartial", Model)
+    </div>
+</div>
